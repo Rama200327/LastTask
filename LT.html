@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JS Scope & Output Challenges</title>
+</head>
+<body>
+<pre><script>
+
+document.write("1) Hoisting Trap\n");
+document.write("   console.log(a) => ");
+(function() { var a; document.write(a + "\n"); })();
+document.write("   Why: var hoisted and initialized to undefined\n\n");
+
+document.write("2) Temporal Dead Zone (TDZ)\n");
+document.write("   console.log(a) => ");
+try { eval("(function(){ console.log(x); let x=10; })()"); } catch(e) { document.write(e.name + ": " + e.message + "\n"); }
+document.write("   Why: let hoisted but NOT initialized, TDZ throws ReferenceError\n\n");
+
+document.write("3) Function vs Block Scope\n");
+(function() {
+    var x = 1;
+    function test() { if(true){ var x=2; } document.write("   inside test()  => " + x + "\n"); }
+    test();
+    document.write("   outside test() => " + x + "\n");
+})();
+document.write("   Why: var is function-scoped, x=2 stays in test(), global x=1 unchanged\n\n");
+
+document.write("4) Shadowing + TDZ Trap\n");
+document.write("   console.log(x) => ");
+try { eval("(function(){ let x=10; (function test(){ console.log(x); let x=20; })(); })()"); } catch(e) { document.write(e.name + ": " + e.message + "\n"); }
+document.write("   Why: inner let x shadows outer but console.log hits it in TDZ\n\n");
+
+document.write("5) Classic Closure Problem (var)\n");
+document.write("   Output after event loop:\n");
+(function() { for(var i=0;i<3;i++){} document.write("   "+i+"\n   "+i+"\n   "+i+"\n"); })();
+document.write("   Why: var shared across all callbacks, loop ends with i=3\n\n");
+
+document.write("6) Closure with let\n");
+document.write("   Output after event loop:\n");
+(function() { for(let i=0;i<3;i++){ document.write("   "+i+"\n"); } })();
+document.write("   Why: let creates fresh binding per iteration, each callback captures its own i\n\n");
+
+document.write("7) Nested Scope (Closure)\n");
+document.write("   outer() => inner() => console.log(a) => ");
+(function() {
+    var a=1;
+    function outer() { var a=2; function inner(){ document.write(a+"\n"); } inner(); }
+    outer();
+})();
+document.write("   Why: inner() finds a=2 in outer() before reaching global a=1\n\n");
+
+document.write("8) Re-declaration Error\n");
+document.write("   var a=10 / let a=20 => ");
+try { eval("var a=10; let a=20;"); } catch(e) { document.write(e.name + ": " + e.message + "\n"); }
+document.write("   Why: cannot re-declare var with let in same scope, parse-time SyntaxError\n\n");
+
+document.write("9) Function Hoisting vs Variable Hoisting\n");
+document.write("   console.log(foo) => ");
+(function() { function foo(){ return 20; } var foo; document.write(foo + "\n"); })();
+document.write("   Why: function declarations hoist fully BEFORE var, foo = function at log time\n\n");
+
+document.write("10) Scope + Mutation\n");
+document.write("    console.log(a) after test() => ");
+(function() { let a=10; function test(){ a=20; } test(); document.write(a+"\n"); })();
+document.write("    Why: no local a in test(), a=20 mutates outer let a through scope chain\n\n");
+
+document.write("11) Block Scope Leakage (var)\n");
+document.write("    { var a=10 } => console.log(a) => ");
+(function() { { var a=10; } document.write(a+"\n"); })();
+document.write("    Why: {} does NOT scope var, it leaks to surrounding scope\n\n");
+
+document.write("12) Block Scope (let)\n");
+document.write("    { let a=10 } => console.log(a) => ");
+try { eval("(function(){ { let a=10; } document.write(a+'\\n'); })()"); } catch(e) { document.write(e.name + ": " + e.message + "\n"); }
+document.write("    Why: let is block-scoped, a destroyed when block exits\n\n");
+
+document.write("13) Parameter Shadowing\n");
+document.write("    test(10) => console.log(a) => ");
+(function() { let a=5; function test(a){ document.write(a+"\n"); } test(10); })();
+document.write("    Why: parameter a shadows outer let a=5, inside test a = argument (10)\n\n");
+
+document.write("14) Closure + Async Trap\n");
+document.write("    Output after event loop:\n");
+(function() { function test(){ for(var i=0;i<3;i++){} document.write("    "+i+"\n    "+i+"\n    "+i+"\n"); } test(); })();
+document.write("    Why: same as task 5, var scoped to test(), all callbacks share i=3\n\n");
+
+document.write("15) IIFE Fix (Advanced)\n");
+document.write("    Output after event loop:\n");
+(function() { for(var i=0;i<3;i++){ (function(i){ document.write("    "+i+"\n"); })(i); } })();
+document.write("    Why: IIFE creates new scope per iteration, each callback captures its own i\n\n");
+
+document.write("============================================================\n");
+document.write("Interview Tips\n");
+document.write("============================================================\n");
+document.write("-> var       : function-scoped, hoisted + initialized to undefined\n");
+document.write("-> let/const : block-scoped, hoisted but NOT initialized (TDZ)\n");
+document.write("-> Closures  : var shares 1 binding; let = fresh binding per iteration\n");
+document.write("-> setTimeout: runs after call stack clears, check what value is captured\n");
+document.write("-> Hoisting  : function declarations hoist fully BEFORE var declarations\n");
+document.write("-> Fix loops : use let or IIFE to capture correct per-iteration value\n");
+document.write("============================================================\n");
+
+</script></pre>
+</body>
+</html>
